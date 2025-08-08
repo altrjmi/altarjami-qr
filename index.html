@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>الترجمي — مولّد QR</title>
+  <meta name="description" content="الترجمي: حوّل أي رابط إلى رمز QR أنيق خلال ثوانٍ. اختر الحجم والألوان واحفظه كصورة PNG بسرعة." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b1220;
+      --bg-grad-1: rgba(42, 255, 195, .10);
+      --bg-grad-2: rgba(253, 214, 146, .12);
+      --card:#121a2e;
+      --text:#f7fafc;
+      --muted:#aab3cc;
+      --accent:#1ed3a6;
+      --accent-2:#f3c77b;
+      --danger:#ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,.28);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Noto Naskh Arabic", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1000px 700px at 90% -10%, var(--bg-grad-1), transparent 60%),
+        radial-gradient(900px 600px at -10% 110%, var(--bg-grad-2), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.7;
+      display:flex;align-items:center;justify-content:center;padding:26px;
+    }
+    .wrap{width:min(100%, 980px)}
+    header{
+      display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px;
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand i{
+      display:grid;place-items:center;
+      width:42px;height:42px;border-radius:12px;
+      background:conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent));
+      color:#0b1220;font-weight:900;box-shadow:var(--shadow);
+    }
+    .brand-title{font-weight:700;font-size:clamp(22px, 4vw, 34px);letter-spacing:.2px}
+    .brand-sub{display:block;font-size:12px;color:var(--muted);margin-top:-4px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .grid{display:grid;gap:18px;grid-template-columns: 1.15fr .85fr}
+    @media (max-width: 880px){ .grid{grid-template-columns:1fr} }
+    .panel{padding:22px}
+    .panel + .panel{border-inline-start:1px solid rgba(255,255,255,.07)}
+    .panel h2{margin:2px 0 12px;font-size:20px;color:#fff}
+    label{display:block;font-size:13px;color:var(--muted);margin:8px 0 6px}
+    input[type="text"], select, input[type="number"], input[type="color"]{
+      width:100%;
+      background:#0e1630;
+      color:#eef3ff;
+      border:1px solid #273561;
+      border-radius:14px;
+      padding:13px 14px;
+      outline:none;
+      transition:.25s border,.25s box-shadow,.25s transform;
+    }
+    input[type="text"]:focus, select:focus, input[type="number"]:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 4px rgba(30,211,166,.18);
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{
+      appearance:none;border:0;cursor:pointer;
+      padding:12px 16px;border-radius:12px;
+      font-weight:800;letter-spacing:.25px;
+      transition:transform .04s ease, box-shadow .25s ease, background .25s ease;
+    }
+    button:active{transform:translateY(1px)}
+    .primary{background:linear-gradient(135deg,var(--accent), #6fe9c9);color:#03251d;box-shadow:var(--shadow)}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff}
+    .success{background:linear-gradient(135deg,var(--accent-2), #ffe0a9);color:#3b2500}
+    .danger{background:linear-gradient(135deg,var(--danger),#ff9d9d);color:#2b0e0e}
+    .muted{opacity:.88}
+    .hint{font-size:12px;color:var(--muted)}
+    .qr-box{
+      display:grid;place-items:center;
+      min-height:360px;background:repeating-conic-gradient(at 50% 50%,rgba(255,255,255,.03) 0 10deg, transparent 10deg 20deg);
+      border-radius:14px;border:1px dashed rgba(255,255,255,.12);
+      position:relative;overflow:hidden;
+    }
+    .qr-box canvas{max-width:100%;height:auto;border-radius:8px}
+    .empty{text-align:center;color:var(--muted)}
+    .switch{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+    .switch input{display:none}
+    .toggle{width:52px;height:30px;border-radius:999px;background:#0e1630;border:1px solid #273561;position:relative}
+    .toggle::after{content:"";position:absolute;inset:3px auto auto 3px;width:24px;height:24px;border-radius:50%;background:#95a5d6;transition:.25s}
+    input:checked + .toggle{background:#10172f;border-color:#334170}
+    input:checked + .toggle::after{inset:3px 3px auto auto;background:#fff}
+    footer{margin-top:16px;text-align:center;color:var(--muted);font-size:12px}
+    .fade-in{animation:fade .35s ease both}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .cta{display:flex;gap:10px;align-items:center}
+    .cta a{color:#0b1220;text-decoration:none;font-weight:800}
+    .cta .whatsapp{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:10px 14px;border-radius:12px;
+      background:linear-gradient(135deg,#25D366,#84f4b5);
+      box-shadow:var(--shadow);
+    }
+    .cta .whatsapp svg{width:18px;height:18px}
+  </style>
+</head>
+<body>
+  <div class="wrap fade-in">
+    <header>
+      <div class="brand" title="الترجمي — مولّد QR">
+        <i>تر</i>
+        <div>
+          <span class="brand-title">الترجمي</span>
+          <span class="brand-sub">مولّد رموز QR سريع وأنيق</span>
+        </div>
+      </div>
+      <div class="cta">
+        <a class="whatsapp" href="https://wa.me/966504166150" target="_blank" rel="noopener">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.38 3 4 8.38 4 15c0 2.12.56 4.12 1.63 5.9L4 29l8.3-1.6C13.98 28.46 14.97 29 16 29c6.62 0 12-5.38 12-12S22.62 3 16 3zm0 22.5c-.9 0-1.78-.18-2.6-.52l-.46-.2-4.9.95.94-4.77-.22-.49A9.46 9.46 0 0 1 6.5 15c0-5.24 4.26-9.5 9.5-9.5s9.5 4.26 9.5 9.5-4.26 9.5-9.5 9.5zm5.18-6.52c-.28-.14-1.65-.82-1.9-.92-.25-.1-.43-.14-.62.14-.18.28-.71.92-.87 1.11-.16.18-.32.21-.6.07-.28-.14-1.18-.44-2.25-1.4-.83-.74-1.4-1.65-1.56-1.93-.16-.28-.02-.43.12-.57.12-.12.28-.32.42-.49.14-.18.18-.28.28-.46.09-.18.05-.35-.02-.5-.07-.14-.62-1.49-.85-2.04-.22-.53-.45-.45-.62-.46l-.53-.01c-.18 0-.46.07-.7.35-.24.28-.91.88-.91 2.14 0 1.25.93 2.45 1.06 2.62.14.18 1.84 2.82 4.47 3.96.62.27 1.1.43 1.48.55.62.2 1.18.17 1.63.1.5-.08 1.65-.67 1.88-1.32.23-.65.23-1.2.16-1.32-.07-.12-.25-.2-.53-.34z" fill="#0b1220"/></svg>
+          <span>تواصل واتساب</span>
+        </a>
+        <label class="switch" title="الوضع الليلي/النهاري">
+          <span>وضع داكن</span>
+          <input id="themeToggle" type="checkbox" checked>
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+      </div>
+    </header>
+
+    <section class="card grid">
+      <div class="panel">
+        <h2>حوّل رابطك إلى QR خلال ثوانٍ</h2>
+        <label for="url">الرابط (URL)</label>
+        <input id="url" type="text" inputmode="url" placeholder="مثال: https://altarjami.com" autocomplete="url" />
+
+        <div class="row">
+          <div>
+            <label for="size">الحجم (بالبكسل)</label>
+            <input id="size" type="number" min="120" max="1024" value="340">
+          </div>
+          <div>
+            <label for="ecl">مستوى تصحيح الخطأ</label>
+            <select id="ecl">
+              <option value="L">L (سعة أعلى)</option>
+              <option value="M" selected>M (افتراضي)</option>
+              <option value="Q">Q</option>
+              <option value="H">H (موثوقية أعلى)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="fg">لون الكود</label>
+            <input id="fg" type="color" value="#0b1220">
+          </div>
+          <div>
+            <label for="bg">لون الخلفية</label>
+            <input id="bg" type="color" value="#ffffff">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="makeBtn">إنشاء الكود</button>
+          <button class="ghost" id="copyBtn" title="نسخ الرابط للحافظة">نسخ الرابط</button>
+          <button class="success" id="saveBtn" disabled>حفظ كصورة PNG</button>
+          <button class="danger muted" id="clearBtn">إعادة تعيين</button>
+        </div>
+        <p class="hint">تلميح: إذا لم تكتب https:// سنضيفها تلقائياً.</p>
+      </div>
+
+      <div class="panel">
+        <h2>المعاينة</h2>
+        <div id="qrBox" class="qr-box">
+          <div class="empty">اكتب الرابط ثم اضغط «إنشاء الكود»</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      صُمّم بواسطة <strong>الترجمي</strong> — خفيف، سريع، ويعمل على كل الأجهزة.
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const applyTheme = () => {
+      if(themeToggle.checked){
+        document.documentElement.style.setProperty('--bg','#0b1220');
+        document.documentElement.style.setProperty('--card','#121a2e');
+        document.documentElement.style.setProperty('--text','#f7fafc');
+        document.documentElement.style.setProperty('--muted','#aab3cc');
+      } else {
+        document.documentElement.style.setProperty('--bg','#f4f7ff');
+        document.documentElement.style.setProperty('--card','#ffffff');
+        document.documentElement.style.setProperty('--text','#11162a');
+        document.documentElement.style.setProperty('--muted','#66739b');
+      }
+    };
+    themeToggle.addEventListener('change', applyTheme);
+    applyTheme();
+
+    const $ = (sel) => document.querySelector(sel);
+    const urlInput = $('#url');
+    const sizeInput = $('#size');
+    const eclSel = $('#ecl');
+    const fgInput = $('#fg');
+    const bgInput = $('#bg');
+    const makeBtn = $('#makeBtn');
+    const saveBtn = $('#saveBtn');
+    const clearBtn = $('#clearBtn');
+    const copyBtn = $('#copyBtn');
+    const qrBox = $('#qrBox');
+
+    let lastCanvas = null;
+    function normalizeUrl(u){
+      if(!u) return "";
+      const hasProto = /^(https?:)?\/\//i.test(u);
+      if(!hasProto) u = 'https://' + u;
+      try{
+        const url = new URL(u);
+        return url.href;
+      }catch(e){
+        return "";
+      }
+    }
+    function makeQR(){
+      const url = normalizeUrl(urlInput.value.trim());
+      if(!url){
+        alert('الرجاء إدخال رابط صحيح.');
+        return;
+      }
+      qrBox.innerHTML = "";
+      const holder = document.createElement('div');
+      qrBox.appendChild(holder);
+      const size = Math.min(Math.max(parseInt(sizeInput.value||340,10),120),1024);
+      const eclMap = {L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H};
+      const qr = new QRCode(holder, {
+        text: url,
+        width: size,
+        height: size,
+        colorDark: fgInput.value || "#0b1220",
+        colorLight: bgInput.value || "#ffffff",
+        correctLevel: eclMap[eclSel.value] ?? QRCode.CorrectLevel.M
+      });
+      setTimeout(()=>{
+        lastCanvas = qrBox.querySelector('canvas');
+        saveBtn.disabled = !lastCanvas;
+      }, 140);
+    }
+    function savePNG(){
+      if(!lastCanvas){ alert('أنشئ الكود أولاً.'); return; }
+      const link = document.createElement('a');
+      link.download = 'altarjami-qr.png';
+      link.href = lastCanvas.toDataURL('image/png');
+      link.click();
+    }
+    function clearAll(){
+      urlInput.value = '';
+      qrBox.innerHTML = '<div class="empty">اكتب الرابط ثم اضغط «إنشاء الكود»</div>';
+      saveBtn.disabled = true;
+    }
+    async function copyURL(){
+      const u = normalizeUrl(urlInput.value.trim());
+      if(!u){ alert('لا يوجد رابط لنسخه.'); return; }
+      try{
+        await navigator.clipboard.writeText(u);
+        copyBtn.textContent = 'تم النسخ ✓';
+        setTimeout(()=>copyBtn.textContent='نسخ الرابط', 1200);
+      }catch(e){
+        alert('لم يتم النسخ تلقائياً. انسخ الرابط يدوياً.');
+      }
+    }
+    makeBtn.addEventListener('click', makeQR);
+    saveBtn.addEventListener('click', savePNG);
+    clearBtn.addEventListener('click', clearAll);
+    copyBtn.addEventListener('click', copyURL);
+    urlInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); makeQR(); } });
+  </script>
+</body>
+</html>
